@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#17324d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="活動收款簿">
+  <title>活動收款簿</title>
+  <style>
+    :root{
+      --navy:#17324d;
+      --navy-2:#244b6b;
+      --teal:#0f766e;
+      --teal-2:#14b8a6;
+      --cream:#f7f3eb;
+      --bg:#f2f5f7;
+      --card:#ffffff;
+      --text:#17202a;
+      --muted:#6b7785;
+      --line:#dfe6eb;
+      --green:#16834d;
+      --green-soft:#e7f7ed;
+      --red:#d13c46;
+      --red-soft:#fdebed;
+      --amber:#b96a16;
+      --amber-soft:#fff2de;
+      --blue-soft:#eaf2f8;
+      --shadow:0 14px 36px rgba(23,50,77,.09);
+      --shadow-sm:0 6px 18px rgba(23,50,77,.07);
+      --radius:20px;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+    body{padding-bottom:calc(98px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .app{max-width:820px;margin:0 auto;min-height:100vh}
+    header{
+      position:sticky;top:0;z-index:20;
+      padding:calc(10px + env(safe-area-inset-top)) 15px 12px;
+      background:linear-gradient(135deg,rgba(23,50,77,.98),rgba(36,75,107,.96));
+      box-shadow:0 8px 26px rgba(23,50,77,.16);
+      color:#fff
+    }
+    .header-row{display:flex;align-items:center;gap:10px}
+    .brand-mark{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      background:linear-gradient(145deg,#fff,#dff7f4);
+      color:var(--navy);font-size:20px;font-weight:950;
+      box-shadow:0 8px 20px rgba(0,0,0,.16);flex:none
+    }
+    h1{font-size:24px;margin:0;letter-spacing:-.035em}
+    .spacer{flex:1}
+    .icon-btn,.primary-btn,.secondary-btn,.ghost-btn,.danger-btn,.status-btn{
+      border:0;border-radius:13px;font-weight:800;transition:.15s transform,.15s opacity,.15s box-shadow
+    }
+    button:active{transform:scale(.97)}
+    .icon-btn{
+      width:42px;height:42px;background:#fff;color:var(--navy);
+      font-size:24px;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.14)
+    }
+    .primary-btn{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:12px 16px;box-shadow:0 8px 18px rgba(23,50,77,.18)}
+    .secondary-btn{background:#fff;color:var(--navy);border:1px solid var(--line);padding:11px 14px}
+    .ghost-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);padding:10px 13px}
+    .danger-btn{background:var(--red-soft);color:var(--red);padding:11px 14px}
+    main{padding:15px}
+    .toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:14px}
+    .sub-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,auto);gap:10px;margin-bottom:12px}
+    .search,.field input,.field textarea,.field select,.toolbar select,.sub-toolbar select{
+      width:100%;border:1px solid var(--line);background:#fff;color:var(--text);
+      border-radius:14px;padding:12px 13px;outline:none;box-shadow:0 3px 10px rgba(23,50,77,.025)
+    }
+    .search:focus,.field input:focus,.field textarea:focus,.field select:focus,.toolbar select:focus,.sub-toolbar select:focus{
+      border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)
+    }
+    .toolbar select{min-width:120px}
+    .empty{padding:56px 18px;text-align:center;color:var(--muted)}
+    .empty .emoji{font-size:46px;margin-bottom:10px}
+    .empty h2{color:var(--text);margin:0 0 7px;font-size:19px}
+    .event-list{display:grid;gap:14px}
+    .event-card{
+      position:relative;overflow:hidden;
+      background:var(--card);border:1px solid rgba(223,230,235,.95);border-radius:var(--radius);
+      padding:17px;box-shadow:var(--shadow)
+    }
+    .event-card::before{
+      content:"";position:absolute;inset:0 auto 0 0;width:5px;
+      background:linear-gradient(180deg,var(--teal),var(--navy))
+    }
+    .event-card-head{display:flex;align-items:flex-start;gap:10px}
+    .event-title{font-size:19px;font-weight:900;line-height:1.3}
+    .event-date{color:var(--muted);font-size:13px;margin-top:5px}
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;font-size:12px;font-weight:850;white-space:nowrap}
+    .badge.active{background:var(--blue-soft);color:var(--navy-2)}
+    .badge.completed{background:var(--green-soft);color:var(--green)}
+    .badge.archived{background:#f0f2f4;color:var(--muted)}
+    .counts{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 11px;font-size:13px;font-weight:800}
+    .green{color:var(--green)} .red{color:var(--red)} .muted{color:var(--muted)}
+    .progress{height:9px;background:#e9eef2;border-radius:99px;overflow:hidden}
+    .progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-2));border-radius:inherit;transition:width .25s}
+    .money-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+    .money-box{padding:12px;border-radius:14px;background:linear-gradient(145deg,#fbfcfd,#f5f8fa);border:1px solid #edf1f4}
+    .money-box small{display:block;color:var(--muted);margin-bottom:3px}
+    .money-box strong{font-size:17px}
+    .card-actions{display:flex;gap:8px;margin-top:14px}
+    .card-actions button{flex:1}
+    .detail-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .back-btn{border:0;background:#fff;border-radius:13px;width:42px;height:42px;font-size:22px;color:var(--navy);box-shadow:var(--shadow-sm)}
+    .detail-title{font-size:23px;font-weight:950;line-height:1.2;letter-spacing:-.02em}
+    .summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:13px}
+    .summary{
+      position:relative;overflow:hidden;background:#fff;border-radius:16px;padding:14px;
+      border:1px solid var(--line);box-shadow:var(--shadow-sm)
+    }
+    .summary::after{content:"";position:absolute;width:54px;height:54px;border-radius:50%;right:-20px;top:-20px;background:rgba(20,184,166,.08)}
+    .summary small{color:var(--muted);display:block;margin-bottom:5px;font-weight:700}
+    .summary strong{font-size:18px}
+    .detail-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:13px}
+    .segmented{display:grid;grid-template-columns:repeat(3,1fr);background:#e8eef2;padding:4px;border-radius:13px;margin-bottom:12px}
+    .segmented button{border:0;background:transparent;border-radius:10px;padding:9px 4px;font-weight:850;color:var(--muted)}
+    .segmented button.active{background:#fff;color:var(--navy);box-shadow:0 3px 10px rgba(23,50,77,.09)}
+    .participant-list{display:grid;gap:10px}
+    .company-group{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#fff}
+    .company-group-head{
+      display:flex;align-items:center;gap:9px;padding:12px 13px;
+      background:linear-gradient(135deg,#edf6f5,#eef3f8);border-bottom:1px solid var(--line)
+    }
+    .company-icon{
+      width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+      background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(23,50,77,.08)
+    }
+    .company-name{font-weight:900;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .company-stat{font-size:11px;color:var(--muted);margin-top:3px}
+    .company-group .participant{border:0;border-radius:0;border-bottom:1px solid #eef2f4}
+    .company-group .participant:last-child{border-bottom:0}
+    .participant{
+      display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);
+      border-radius:15px;background:#fff;box-shadow:0 4px 12px rgba(23,50,77,.035)
+    }
+    .avatar{
+      width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+      color:#fff;font-size:14px;font-weight:950;flex:none;
+      background:linear-gradient(145deg,var(--navy-2),var(--teal))
+    }
+    .participant-info{min-width:0;flex:1}
+    .participant-name{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .participant-company{font-size:12px;color:var(--navy-2);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .participant-meta{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .status-btn{padding:8px 10px;font-size:12px;white-space:nowrap}
+    .status-btn.paid{background:var(--green-soft);color:var(--green)}
+    .status-btn.unpaid{background:var(--red-soft);color:var(--red)}
+    .mini-actions{display:flex;gap:6px;margin-left:2px}
+    .mini-actions button{border:0;background:#f2f5f7;color:var(--navy);width:32px;height:32px;border-radius:10px}
+    .fab{
+      position:fixed;right:max(18px,calc((100vw - 820px)/2 + 18px));bottom:calc(24px + env(safe-area-inset-bottom));
+      border:0;background:linear-gradient(135deg,var(--teal),var(--navy-2));color:#fff;border-radius:18px;padding:14px 18px;
+      box-shadow:0 14px 30px rgba(15,118,110,.3);font-weight:900;z-index:15
+    }
+    .modal{
+      position:fixed;inset:0;z-index:50;background:rgba(11,26,39,.48);
+      display:flex;align-items:flex-end;justify-content:center;padding-top:40px;backdrop-filter:blur(4px)
+    }
+    .sheet{
+      width:min(820px,100%);max-height:93vh;overflow:auto;background:var(--bg);
+      border-radius:26px 26px 0 0;padding:17px 16px calc(22px + env(safe-area-inset-bottom));
+      box-shadow:0 -24px 70px rgba(0,0,0,.2)
+    }
+    .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .sheet h2{font-size:21px;margin:0;color:var(--navy)}
+    .form-section{
+      background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;
+      margin-bottom:12px;box-shadow:var(--shadow-sm)
+    }
+    .form-section-title{font-size:13px;font-weight:900;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+    .field{margin-bottom:13px}
+    .field:last-child{margin-bottom:0}
+    .field label{display:block;font-size:13px;font-weight:850;margin:0 0 6px;color:#3d4b57}
+    .field textarea{min-height:88px;resize:vertical}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .check-row{display:flex;align-items:center;gap:10px;background:#fff;padding:12px;border:1px solid var(--line);border-radius:13px;margin-bottom:13px}
+    .check-row input{width:21px;height:21px;accent-color:var(--green)}
+    .sheet-actions{display:flex;gap:10px;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 25%);padding-top:20px}
+    .sheet-actions button{flex:1}
+    .settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .notice{background:var(--amber-soft);color:#78420d;padding:12px 13px;border-radius:13px;font-size:13px;line-height:1.55;margin-top:13px}
+    .toast{
+      position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);
+      background:var(--navy);color:#fff;padding:10px 14px;border-radius:99px;font-size:13px;z-index:100;
+      opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 24px rgba(23,50,77,.25)
+    }
+    .toast.show{opacity:1}
+    @media (min-width:700px){.summary-grid{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:520px){
+      main{padding:12px}
+      .toolbar,.sub-toolbar{grid-template-columns:1fr}
+      .toolbar select,.sub-toolbar select{min-height:45px}
+      .participant{align-items:flex-start}
+      .participant .status-btn{margin-top:2px}
+      .mini-actions{flex-direction:column}
+      .money-box strong{font-size:15px}
+      .grid-2{grid-template-columns:1fr}
+      .settings-actions{grid-template-columns:1fr}
+      h1{font-size:22px}
+      .brand-mark{width:38px;height:38px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-row">
+      <div class="brand-mark">收</div>
+      <div>
+        <h1 id="pageTitle">活動收款簿</h1>
+        <div id="pageSubtitle" style="font-size:12px;margin-top:3px;color:rgba(255,255,255,.78)">活動、人員與費用一次管理</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="ghost-btn" id="backupBtn" aria-label="備份與還原">備份</button>
+      <button class="icon-btn" id="addEventBtn" aria-label="新增活動">＋</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="homeView">
+      <div class="toolbar">
+        <input class="search" id="eventSearch" placeholder="搜尋活動">
+        <select id="eventStatusFilter" aria-label="活動狀態">
+          <option value="all">全部活動</option>
+          <option value="active">進行中</option>
+          <option value="completed">已完成</option>
+          <option value="archived">已封存</option>
+        </select>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </section>
+
+    <section id="detailView" class="hidden">
+      <div class="detail-header">
+        <button class="back-btn" id="backBtn" aria-label="返回">‹</button>
+        <div style="min-width:0">
+          <div class="detail-title" id="detailTitle"></div>
+          <div class="muted" id="detailDate" style="font-size:12px;margin-top:4px"></div>
+        </div>
+        <div class="spacer"></div>
+        <button class="secondary-btn" id="editEventBtn">編輯</button>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <div class="detail-card">
+        <div class="progress"><span id="detailProgress"></span></div>
+        <div id="detailProgressText" class="muted" style="font-size:12px;margin-top:7px;text-align:center"></div>
+      </div>
+
+      <div class="detail-card">
+        <div class="segmented">
+          <button data-filter="all" class="active">全部</button>
+          <button data-filter="paid">已收</button>
+          <button data-filter="unpaid">未收</button>
+        </div>
+
+        <div class="sub-toolbar">
+          <input class="search" id="participantSearch" placeholder="搜尋姓名、公司、部門或電話">
+          <select id="participantSort" aria-label="人員排序">
+            <option value="companyAsc">公司名稱排列</option>
+            <option value="nameAsc">姓名排列</option>
+            <option value="unpaidFirst">未收款優先</option>
+            <option value="paidFirst">已收款優先</option>
+            <option value="feeDesc">費用高到低</option>
+            <option value="feeAsc">費用低到高</option>
+            <option value="createdAsc">新增順序</option>
+            <option value="createdDesc">最新新增優先</option>
+          </select>
+        </div>
+
+        <div class="sub-toolbar">
+          <select id="companyFilter" aria-label="公司篩選">
+            <option value="all">全部公司</option>
+          </select>
+          <div class="muted" id="visibleCount" style="display:flex;align-items:center;justify-content:flex-end;font-size:12px;font-weight:800"></div>
+        </div>
+
+        <div id="participantList" class="participant-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab hidden" id="addParticipantBtn">＋ 新增人員</button>
+</div>
+
+<div class="modal hidden" id="eventModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="eventModalTitle">新增活動</h2><div class="spacer"></div>
+      <button class="secondary-btn" data-close="eventModal">取消</button>
+    </div>
+    <form id="eventForm">
+      <input type="hidden" id="eventId">
+      <div class="form-section">
+        <div class="form-section-title">▣ 活動資料</div>
+        <div class="field">
+          <label for="eventName">活動名稱 *</label>
+          <input id="eventName" required placeholder="例如：年度交流餐會">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="eventDate">活動日期</label>
+            <input type="date" id="eventDate">
+          </div>
+          <div class="field">
+            <label for="eventDeadline">收款截止日</label>
+            <input type="date" id="eventDeadline">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">＄ 費用與狀態</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="eventDefaultFee">預設每人費用</label>
+            <input type="number" inputmode="decimal" min="0" id="eventDefaultFee" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="eventStatus">活動狀態</label>
+            <select id="eventStatus">
+              <option value="active">進行中</option>
+              <option value="completed">已完成</option>
+              <option value="archived">已封存</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">✎ 備註</div>
+        <div class="field">
+          <textarea id="eventNote" placeholder="活動說明或其他資訊"></textarea>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="danger-btn hidden" id="deleteEventBtn">刪除活動</button>
+        <button class="primary-btn" type="submit">儲存活動</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal hidden" id="participantModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="participantModalTitle">新增人員</h2><div class="spacer"></div>
+      <button class="secondary-btn" data-close="participantModal">取消</button>
+    </div>
+    <form id="participantForm">
+      <input type="hidden" id="participantId">
+
+      <div class="form-section">
+        <div class="form-section-title">● 人員資料</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="participantName">姓名 *</label>
+            <input id="participantName" required placeholder="參加者姓名">
+          </div>
+          <div class="field">
+            <label for="participantPhone">聯絡電話</label>
+            <input type="tel" inputmode="tel" id="participantPhone" placeholder="選填">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">▦ 公司資料</div>
+        <div class="field">
+          <label for="participantCompany">公司名稱</label>
+          <input id="participantCompany" list="companySuggestions" placeholder="例如：莊廣和堂">
+          <datalist id="companySuggestions"></datalist>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="participantDepartment">部門</label>
+            <input id="participantDepartment" placeholder="例如：行銷部">
+          </div>
+          <div class="field">
+            <label for="participantJobTitle">職稱</label>
+            <input id="participantJobTitle" placeholder="例如：經理">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">＄ 費用與收款</div>
+        <div class="field">
+          <label for="participantFee">應收金額</label>
+          <input type="number" inputmode="decimal" min="0" id="participantFee" placeholder="0">
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="participantPaid">
+          <strong>已完成收款</strong>
+        </label>
+        <div id="paidExtra" class="hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="participantPaidAt">收款日期</label>
+              <input type="date" id="participantPaidAt">
+            </div>
+            <div class="field">
+              <label for="participantMethod">付款方式</label>
+              <select id="participantMethod">
+                <option value="unspecified">未指定</option>
+                <option value="cash">現金</option>
+                <option value="transfer">轉帳</option>
+                <option value="creditCard">信用卡</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">✎ 備註</div>
+        <div class="field">
+          <textarea id="participantNote" placeholder="其他備註"></textarea>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="danger-btn hidden" id="deleteParticipantBtn">刪除人員</button>
+        <button class="primary-btn" type="submit">儲存人員</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal hidden" id="backupModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>資料備份與還原</h2><div class="spacer"></div>
+      <button class="secondary-btn" data-close="backupModal">關閉</button>
+    </div>
+    <div class="settings-actions">
+      <button class="primary-btn" id="exportBtn">匯出 JSON 備份</button>
+      <button class="secondary-btn" id="importBtn">匯入備份</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <div class="notice">
+      資料保存在目前瀏覽器。更新此 HTML 檔不會主動刪除舊資料，但若更換瀏覽器、清除 Safari 網站資料或使用無痕模式，資料可能消失，建議定期匯出備份。
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'activity-payment-book-v1';
+  let state = normalizeState(loadState());
+  let currentEventId = null;
+  let participantFilter = 'all';
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    pageTitle:$('pageTitle'),pageSubtitle:$('pageSubtitle'),
+    homeView:$('homeView'),detailView:$('detailView'),
+    eventList:$('eventList'),eventSearch:$('eventSearch'),eventStatusFilter:$('eventStatusFilter'),
+    addEventBtn:$('addEventBtn'),backupBtn:$('backupBtn'),backBtn:$('backBtn'),
+    detailTitle:$('detailTitle'),detailDate:$('detailDate'),summaryGrid:$('summaryGrid'),
+    detailProgress:$('detailProgress'),detailProgressText:$('detailProgressText'),
+    editEventBtn:$('editEventBtn'),participantSearch:$('participantSearch'),
+    participantSort:$('participantSort'),companyFilter:$('companyFilter'),visibleCount:$('visibleCount'),
+    participantList:$('participantList'),addParticipantBtn:$('addParticipantBtn'),
+    eventModal:$('eventModal'),eventForm:$('eventForm'),eventModalTitle:$('eventModalTitle'),
+    eventId:$('eventId'),eventName:$('eventName'),eventDate:$('eventDate'),
+    eventDeadline:$('eventDeadline'),eventDefaultFee:$('eventDefaultFee'),
+    eventStatus:$('eventStatus'),eventNote:$('eventNote'),deleteEventBtn:$('deleteEventBtn'),
+    participantModal:$('participantModal'),participantForm:$('participantForm'),
+    participantModalTitle:$('participantModalTitle'),participantId:$('participantId'),
+    participantName:$('participantName'),participantPhone:$('participantPhone'),
+    participantCompany:$('participantCompany'),participantDepartment:$('participantDepartment'),
+    participantJobTitle:$('participantJobTitle'),companySuggestions:$('companySuggestions'),
+    participantFee:$('participantFee'),participantPaid:$('participantPaid'),
+    participantPaidAt:$('participantPaidAt'),participantMethod:$('participantMethod'),
+    participantNote:$('participantNote'),paidExtra:$('paidExtra'),
+    deleteParticipantBtn:$('deleteParticipantBtn'),backupModal:$('backupModal'),
+    exportBtn:$('exportBtn'),importBtn:$('importBtn'),importFile:$('importFile'),toast:$('toast')
+  };
+
+  function blankState(){return{version:2,events:[]}}
+
+  function loadState(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw)return blankState();
+      const parsed=JSON.parse(raw);
+      return parsed&&Array.isArray(parsed.events)?parsed:blankState();
+    }catch(error){
+      console.warn('讀取資料失敗',error);
+      return blankState();
+    }
+  }
+
+  function normalizeState(input){
+    const normalized=input&&Array.isArray(input.events)?input:blankState();
+    normalized.version=2;
+    normalized.events=normalized.events.map(event=>({
+      id:event.id||uid(),
+      name:event.name||'未命名活動',
+      date:event.date||'',
+      deadline:event.deadline||'',
+      defaultFee:Number(event.defaultFee)||0,
+      status:event.status||'active',
+      note:event.note||'',
+      sortMode:event.sortMode||'companyAsc',
+      participants:Array.isArray(event.participants)?event.participants.map(person=>({
+        id:person.id||uid(),
+        name:person.name||'未命名',
+        phone:person.phone||'',
+        company:person.company||'',
+        department:person.department||'',
+        jobTitle:person.jobTitle||'',
+        fee:Number(person.fee)||0,
+        paid:Boolean(person.paid),
+        paidAt:person.paidAt||'',
+        method:person.method||'unspecified',
+        note:person.note||'',
+        createdAt:person.createdAt||new Date().toISOString()
+      })):[],
+      createdAt:event.createdAt||new Date().toISOString()
+    }));
+    return normalized;
+  }
+
+  function saveState(message){
+    try{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      if(message)showToast(message);
+    }catch(error){
+      alert('資料儲存失敗，可能是瀏覽器空間不足。請先匯出備份。');
+      console.error(error);
+    }
+  }
+
+  function uid(){
+    if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+    return Date.now().toString(36)+Math.random().toString(36).slice(2);
+  }
+
+  function today(){
+    const d=new Date();
+    return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  }
+
+  function money(value){
+    return new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(Number(value)||0);
+  }
+
+  function safe(text){
+    return String(text??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
+  }
+
+  function formatDate(dateText){
+    if(!dateText)return'';
+    const parts=dateText.split('-');
+    if(parts.length!==3)return dateText;
+    return`${Number(parts[0])}年${Number(parts[1])}月${Number(parts[2])}日`;
+  }
+
+  function initials(name){
+    const text=String(name||'?').trim();
+    return safe(text.slice(0,2)||'?');
+  }
+
+  function getEvent(id=currentEventId){return state.events.find(event=>event.id===id)}
+
+  function uniqueCompanies(event){
+    return [...new Set((event.participants||[]).map(p=>(p.company||'').trim()).filter(Boolean))]
+      .sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  }
+
+  function stats(event){
+    const people=Array.isArray(event.participants)?event.participants:[];
+    const expected=people.reduce((sum,p)=>sum+(Number(p.fee)||0),0);
+    const paidPeople=people.filter(p=>p.paid);
+    const paid=paidPeople.reduce((sum,p)=>sum+(Number(p.fee)||0),0);
+    const unpaid=expected-paid;
+    const progress=expected>0?paid/expected:(people.length>0&&paidPeople.length===people.length?1:0);
+    return{
+      count:people.length,
+      companyCount:uniqueCompanies(event).length,
+      paidCount:paidPeople.length,
+      unpaidCount:people.length-paidPeople.length,
+      expected,paid,unpaid,
+      progress:Math.min(Math.max(progress,0),1)
+    };
+  }
+
+  function statusLabel(status){
+    return{active:'進行中',completed:'已完成',archived:'已封存'}[status]||'進行中';
+  }
+
+  function methodLabel(method){
+    return{unspecified:'未指定',cash:'現金',transfer:'轉帳',creditCard:'信用卡',other:'其他'}[method]||'未指定';
+  }
+
+  function renderHome(){
+    currentEventId=null;
+    els.homeView.classList.remove('hidden');
+    els.detailView.classList.add('hidden');
+    els.addParticipantBtn.classList.add('hidden');
+    els.addEventBtn.classList.remove('hidden');
+    els.pageTitle.textContent='活動收款簿';
+    els.pageSubtitle.textContent='活動、人員與費用一次管理';
+
+    const query=els.eventSearch.value.trim().toLowerCase();
+    const status=els.eventStatusFilter.value;
+    const events=state.events.filter(event=>{
+      const matchesQuery=!query||event.name.toLowerCase().includes(query)||(event.note||'').toLowerCase().includes(query);
+      const matchesStatus=status==='all'||event.status===status;
+      return matchesQuery&&matchesStatus;
+    }).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+
+    if(!events.length){
+      els.eventList.innerHTML=`
+        <div class="empty">
+          <div class="emoji">📋</div>
+          <h2>${state.events.length?'找不到符合的活動':'尚未建立活動'}</h2>
+          <div>${state.events.length?'請調整搜尋內容或活動狀態。':'點擊右上角「＋」建立第一個活動。'}</div>
+        </div>`;
+      return;
+    }
+
+    els.eventList.innerHTML=events.map(event=>{
+      const s=stats(event);
+      return`
+        <article class="event-card" data-open-event="${event.id}">
+          <div class="event-card-head">
+            <div style="min-width:0;flex:1">
+              <div class="event-title">${safe(event.name)}</div>
+              <div class="event-date">${event.date?'📅 '+formatDate(event.date):'尚未設定活動日期'}</div>
+            </div>
+            <span class="badge ${safe(event.status)}">${statusLabel(event.status)}</span>
+          </div>
+          <div class="counts">
+            <span>👥 ${s.count} 人</span>
+            <span>🏢 ${s.companyCount} 間公司</span>
+            <span class="green">● ${s.paidCount} 已收</span>
+            <span class="red">● ${s.unpaidCount} 未收</span>
+          </div>
+          <div class="progress"><span style="width:${s.progress*100}%"></span></div>
+          <div class="money-row">
+            <div class="money-box"><small>已收金額</small><strong class="green">${money(s.paid)}</strong></div>
+            <div class="money-box"><small>未收金額</small><strong class="red">${money(s.unpaid)}</strong></div>
+          </div>
+          <div class="card-actions">
+            <button class="secondary-btn" data-duplicate="${event.id}">複製活動</button>
+            <button class="primary-btn" data-open-event="${event.id}">查看名單</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function openEvent(id){
+    const event=getEvent(id);
+    if(!event)return;
+    currentEventId=id;
+    participantFilter='all';
+    els.participantSearch.value='';
+    els.companyFilter.value='all';
+    els.participantSort.value=event.sortMode||'companyAsc';
+    document.querySelectorAll('.segmented button').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter==='all'));
+    els.homeView.classList.add('hidden');
+    els.detailView.classList.remove('hidden');
+    els.addParticipantBtn.classList.remove('hidden');
+    els.addEventBtn.classList.add('hidden');
+    renderDetail();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  function updateCompanyFilter(event){
+    const current=els.companyFilter.value||'all';
+    const companies=uniqueCompanies(event);
+    els.companyFilter.innerHTML='<option value="all">全部公司</option>'+
+      '<option value="__none__">未填公司</option>'+
+      companies.map(company=>`<option value="${safe(company)}">${safe(company)}</option>`).join('');
+    if(current==='all'||current==='__none__'||companies.includes(current))els.companyFilter.value=current;
+    else els.companyFilter.value='all';
+  }
+
+  function sortPeople(people,mode){
+    const copied=[...people];
+    const collator=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});
+    const companyValue=p=>(p.company||'未填公司').trim()||'未填公司';
+    const byName=(a,b)=>collator.compare(a.name||'',b.name||'');
+    copied.sort((a,b)=>{
+      switch(mode){
+        case'nameAsc':return byName(a,b);
+        case'unpaidFirst':
+          if(a.paid!==b.paid)return Number(a.paid)-Number(b.paid);
+          return byName(a,b);
+        case'paidFirst':
+          if(a.paid!==b.paid)return Number(b.paid)-Number(a.paid);
+          return byName(a,b);
+        case'feeDesc':return(Number(b.fee)||0)-(Number(a.fee)||0)||byName(a,b);
+        case'feeAsc':return(Number(a.fee)||0)-(Number(b.fee)||0)||byName(a,b);
+        case'createdDesc':return(b.createdAt||'').localeCompare(a.createdAt||'');
+        case'createdAsc':return(a.createdAt||'').localeCompare(b.createdAt||'');
+        case'companyAsc':
+        default:{
+          const companyCompare=collator.compare(companyValue(a),companyValue(b));
+          return companyCompare||byName(a,b);
+        }
+      }
+    });
+    return copied;
+  }
+
+  function renderDetail(){
+    const event=getEvent();
+    if(!event)return renderHome();
+    const s=stats(event);
+    updateCompanyFilter(event);
+
+    els.pageTitle.textContent='活動明細';
+    els.pageSubtitle.textContent=`${s.companyCount} 間公司・${s.paidCount} 人已收・${s.unpaidCount} 人未收`;
+    els.detailTitle.textContent=event.name;
+    els.detailDate.textContent=[
+      event.date?`活動：${formatDate(event.date)}`:'',
+      event.deadline?`截止：${formatDate(event.deadline)}`:''
+    ].filter(Boolean).join('　')||'未設定日期';
+
+    els.summaryGrid.innerHTML=`
+      <div class="summary"><small>參加人數</small><strong>${s.count} 人</strong></div>
+      <div class="summary"><small>公司數量</small><strong>${s.companyCount} 間</strong></div>
+      <div class="summary"><small>預計總額</small><strong>${money(s.expected)}</strong></div>
+      <div class="summary"><small>已收金額</small><strong class="green">${money(s.paid)}</strong></div>
+      <div class="summary"><small>未收金額</small><strong class="red">${money(s.unpaid)}</strong></div>
+      <div class="summary"><small>完成比例</small><strong style="color:var(--teal)">${Math.round(s.progress*100)}%</strong></div>`;
+    els.detailProgress.style.width=`${s.progress*100}%`;
+    els.detailProgressText.textContent=`已收 ${s.paidCount} 人／未收 ${s.unpaidCount} 人`;
+
+    const query=els.participantSearch.value.trim().toLowerCase();
+    const company=els.companyFilter.value;
+    const sortMode=els.participantSort.value||event.sortMode||'companyAsc';
+
+    let people=(event.participants||[]).filter(person=>{
+      const matchesStatus=participantFilter==='all'||(participantFilter==='paid'&&person.paid)||(participantFilter==='unpaid'&&!person.paid);
+      const haystack=[person.name,person.phone,person.company,person.department,person.jobTitle].join(' ').toLowerCase();
+      const matchesQuery=!query||haystack.includes(query);
+      const companyName=(person.company||'').trim();
+      const matchesCompany=company==='all'||(company==='__none__'&&!companyName)||companyName===company;
+      return matchesStatus&&matchesQuery&&matchesCompany;
+    });
+
+    people=sortPeople(people,sortMode);
+    els.visibleCount.textContent=`顯示 ${people.length}／${event.participants.length} 人`;
+
+    if(!people.length){
+      els.participantList.innerHTML=`
+        <div class="empty" style="padding:34px 10px">
+          <div class="emoji" style="font-size:36px">👤</div>
+          <h2>${event.participants.length?'沒有符合的人員':'尚未加入人員'}</h2>
+          <div>${event.participants.length?'請調整搜尋、公司或分類。':'點擊下方「新增人員」。'}</div>
+        </div>`;
+      return;
+    }
+
+    if(sortMode==='companyAsc'){
+      const groups=new Map();
+      for(const person of people){
+        const key=(person.company||'').trim()||'未填公司';
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(person);
+      }
+      els.participantList.innerHTML=[...groups.entries()].map(([companyName,members])=>{
+        const paidCount=members.filter(p=>p.paid).length;
+        const unpaidCount=members.length-paidCount;
+        const total=members.reduce((sum,p)=>sum+(Number(p.fee)||0),0);
+        return`
+          <section class="company-group">
+            <div class="company-group-head">
+              <div class="company-icon">🏢</div>
+              <div style="min-width:0;flex:1">
+                <div class="company-name">${safe(companyName)}</div>
+                <div class="company-stat">${members.length} 人・已收 ${paidCount}・未收 ${unpaidCount}・應收 ${money(total)}</div>
+              </div>
+            </div>
+            ${members.map(personRow).join('')}
+          </section>`;
+      }).join('');
+    }else{
+      els.participantList.innerHTML=people.map(personRow).join('');
+    }
+  }
+
+  function personRow(person){
+    const company=(person.company||'').trim();
+    const role=[person.department,person.jobTitle].filter(Boolean).join('・');
+    const companyLine=[company,role].filter(Boolean).join('｜')||'未填公司資料';
+    const details=[
+      money(person.fee),
+      person.paid&&person.method!=='unspecified'?methodLabel(person.method):'',
+      person.paidAt&&person.paid?formatDate(person.paidAt):''
+    ].filter(Boolean).join('・');
+
+    return`
+      <div class="participant">
+        <div class="avatar">${initials(person.name)}</div>
+        <div class="participant-info">
+          <div class="participant-name">${safe(person.name)}</div>
+          <div class="participant-company">${safe(companyLine)}</div>
+          <div class="participant-meta">${safe(details)}</div>
+        </div>
+        <button class="status-btn ${person.paid?'paid':'unpaid'}" data-toggle-paid="${person.id}">
+          ${person.paid?'已收款':'未收款'}
+        </button>
+        <div class="mini-actions">
+          <button data-edit-person="${person.id}" aria-label="編輯">✎</button>
+          <button data-delete-person="${person.id}" aria-label="刪除">🗑</button>
+        </div>
+      </div>`;
+  }
+
+  function openModal(modal){modal.classList.remove('hidden');document.body.style.overflow='hidden'}
+  function closeModal(modal){modal.classList.add('hidden');document.body.style.overflow=''}
+
+  function openEventForm(event=null){
+    els.eventForm.reset();
+    els.eventId.value=event?.id||'';
+    els.eventName.value=event?.name||'';
+    els.eventDate.value=event?.date||'';
+    els.eventDeadline.value=event?.deadline||'';
+    els.eventDefaultFee.value=event?.defaultFee??'';
+    els.eventStatus.value=event?.status||'active';
+    els.eventNote.value=event?.note||'';
+    els.eventModalTitle.textContent=event?'編輯活動':'新增活動';
+    els.deleteEventBtn.classList.toggle('hidden',!event);
+    openModal(els.eventModal);
+    setTimeout(()=>els.eventName.focus(),150);
+  }
+
+  function updateCompanySuggestions(){
+    const allCompanies=[...new Set(state.events.flatMap(event=>(event.participants||[]).map(p=>(p.company||'').trim())).filter(Boolean))]
+      .sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+    els.companySuggestions.innerHTML=allCompanies.map(company=>`<option value="${safe(company)}"></option>`).join('');
+  }
+
+  function openParticipantForm(person=null){
+    const event=getEvent();
+    if(!event)return;
+    updateCompanySuggestions();
+    els.participantForm.reset();
+    els.participantId.value=person?.id||'';
+    els.participantName.value=person?.name||'';
+    els.participantPhone.value=person?.phone||'';
+    els.participantCompany.value=person?.company||'';
+    els.participantDepartment.value=person?.department||'';
+    els.participantJobTitle.value=person?.jobTitle||'';
+    els.participantFee.value=person?.fee??event.defaultFee??0;
+    els.participantPaid.checked=Boolean(person?.paid);
+    els.participantPaidAt.value=person?.paidAt||today();
+    els.participantMethod.value=person?.method||'unspecified';
+    els.participantNote.value=person?.note||'';
+    els.participantModalTitle.textContent=person?'編輯人員':'新增人員';
+    els.deleteParticipantBtn.classList.toggle('hidden',!person);
+    updatePaidExtra();
+    openModal(els.participantModal);
+    setTimeout(()=>els.participantName.focus(),150);
+  }
+
+  function updatePaidExtra(){els.paidExtra.classList.toggle('hidden',!els.participantPaid.checked)}
+
+  function deleteEvent(id){
+    const event=getEvent(id);
+    if(!event)return;
+    if(!confirm(`確定刪除「${event.name}」及全部人員資料嗎？`))return;
+    state.events=state.events.filter(item=>item.id!==id);
+    saveState('活動已刪除');
+    closeModal(els.eventModal);
+    renderHome();
+  }
+
+  function deleteParticipant(id){
+    const event=getEvent();
+    if(!event)return;
+    const person=event.participants.find(item=>item.id===id);
+    if(!person)return;
+    if(!confirm(`確定刪除「${person.name}」嗎？`))return;
+    event.participants=event.participants.filter(item=>item.id!==id);
+    saveState('人員已刪除');
+    closeModal(els.participantModal);
+    renderDetail();
+  }
+
+  function duplicateEvent(id){
+    const source=getEvent(id);
+    if(!source)return;
+    const copy=JSON.parse(JSON.stringify(source));
+    copy.id=uid();
+    copy.name=`${source.name}－副本`;
+    copy.status='active';
+    copy.createdAt=new Date().toISOString();
+    copy.participants=copy.participants.map(person=>({...person,id:uid(),paid:false,paidAt:'',method:'unspecified',createdAt:new Date().toISOString()}));
+    state.events.unshift(copy);
+    saveState('活動與公司名單已複製');
+    renderHome();
+  }
+
+  function togglePaid(personId){
+    const event=getEvent();
+    if(!event)return;
+    const person=event.participants.find(item=>item.id===personId);
+    if(!person)return;
+    person.paid=!person.paid;
+    person.paidAt=person.paid?today():'';
+    if(!person.paid)person.method='unspecified';
+    saveState(person.paid?'已標記收款':'已改為未收款');
+    renderDetail();
+  }
+
+  function showToast(message){
+    els.toast.textContent=message;
+    els.toast.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer=setTimeout(()=>els.toast.classList.remove('show'),1600);
+  }
+
+  els.addEventBtn.addEventListener('click',()=>openEventForm());
+  els.backupBtn.addEventListener('click',()=>openModal(els.backupModal));
+  els.backBtn.addEventListener('click',renderHome);
+  els.editEventBtn.addEventListener('click',()=>openEventForm(getEvent()));
+  els.addParticipantBtn.addEventListener('click',()=>openParticipantForm());
+  els.eventSearch.addEventListener('input',renderHome);
+  els.eventStatusFilter.addEventListener('change',renderHome);
+  els.participantSearch.addEventListener('input',renderDetail);
+  els.companyFilter.addEventListener('change',renderDetail);
+  els.participantSort.addEventListener('change',()=>{
+    const event=getEvent();
+    if(event){
+      event.sortMode=els.participantSort.value;
+      saveState();
+    }
+    renderDetail();
+  });
+  els.participantPaid.addEventListener('change',updatePaidExtra);
+
+  document.querySelectorAll('[data-close]').forEach(button=>{
+    button.addEventListener('click',()=>closeModal($(button.dataset.close)));
+  });
+
+  document.querySelectorAll('.modal').forEach(modal=>{
+    modal.addEventListener('click',event=>{
+      if(event.target===modal)closeModal(modal);
+    });
+  });
+
+  document.querySelectorAll('.segmented button').forEach(button=>{
+    button.addEventListener('click',()=>{
+      participantFilter=button.dataset.filter;
+      document.querySelectorAll('.segmented button').forEach(btn=>btn.classList.toggle('active',btn===button));
+      renderDetail();
+    });
+  });
+
+  els.eventList.addEventListener('click',event=>{
+    const duplicate=event.target.closest('[data-duplicate]');
+    if(duplicate){
+      event.stopPropagation();
+      duplicateEvent(duplicate.dataset.duplicate);
+      return;
+    }
+    const opener=event.target.closest('[data-open-event]');
+    if(opener)openEvent(opener.dataset.openEvent);
+  });
+
+  els.participantList.addEventListener('click',event=>{
+    const toggle=event.target.closest('[data-toggle-paid]');
+    if(toggle)return togglePaid(toggle.dataset.togglePaid);
+    const edit=event.target.closest('[data-edit-person]');
+    if(edit){
+      const current=getEvent();
+      return openParticipantForm(current.participants.find(item=>item.id===edit.dataset.editPerson));
+    }
+    const remove=event.target.closest('[data-delete-person]');
+    if(remove)return deleteParticipant(remove.dataset.deletePerson);
+  });
+
+  els.eventForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const id=els.eventId.value;
+    const payload={
+      name:els.eventName.value.trim(),
+      date:els.eventDate.value,
+      deadline:els.eventDeadline.value,
+      defaultFee:Math.max(Number(els.eventDefaultFee.value)||0,0),
+      status:els.eventStatus.value,
+      note:els.eventNote.value.trim()
+    };
+    if(!payload.name)return;
+    if(id){
+      const target=getEvent(id);
+      Object.assign(target,payload);
+      saveState('活動已更新');
+    }else{
+      state.events.unshift({id:uid(),...payload,sortMode:'companyAsc',participants:[],createdAt:new Date().toISOString()});
+      saveState('活動已建立');
+    }
+    closeModal(els.eventModal);
+    currentEventId?renderDetail():renderHome();
+  });
+
+  els.participantForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const activity=getEvent();
+    if(!activity)return;
+    const id=els.participantId.value;
+    const paid=els.participantPaid.checked;
+    const payload={
+      name:els.participantName.value.trim(),
+      phone:els.participantPhone.value.trim(),
+      company:els.participantCompany.value.trim(),
+      department:els.participantDepartment.value.trim(),
+      jobTitle:els.participantJobTitle.value.trim(),
+      fee:Math.max(Number(els.participantFee.value)||0,0),
+      paid,
+      paidAt:paid?els.participantPaidAt.value:'',
+      method:paid?els.participantMethod.value:'unspecified',
+      note:els.participantNote.value.trim()
+    };
+    if(!payload.name)return;
+    if(id){
+      const target=activity.participants.find(item=>item.id===id);
+      Object.assign(target,payload);
+      saveState('人員與公司資料已更新');
+    }else{
+      activity.participants.push({id:uid(),...payload,createdAt:new Date().toISOString()});
+      saveState('人員已加入');
+    }
+    closeModal(els.participantModal);
+    renderDetail();
+  });
+
+  els.deleteEventBtn.addEventListener('click',()=>deleteEvent(els.eventId.value));
+  els.deleteParticipantBtn.addEventListener('click',()=>deleteParticipant(els.participantId.value));
+
+  els.exportBtn.addEventListener('click',()=>{
+    const data=JSON.stringify(state,null,2);
+    const blob=new Blob([data],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=`活動收款簿備份_${today()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast('備份檔已匯出');
+  });
+
+  els.importBtn.addEventListener('click',()=>els.importFile.click());
+
+  els.importFile.addEventListener('change',async()=>{
+    const file=els.importFile.files?.[0];
+    if(!file)return;
+    try{
+      const parsed=normalizeState(JSON.parse(await file.text()));
+      if(!parsed||!Array.isArray(parsed.events))throw new Error('格式錯誤');
+      if(!confirm('匯入備份會覆蓋目前資料，確定繼續嗎？'))return;
+      state=parsed;
+      saveState('備份已還原');
+      closeModal(els.backupModal);
+      renderHome();
+    }catch(error){
+      alert('無法匯入：不是有效的活動收款簿備份檔。');
+    }finally{
+      els.importFile.value='';
+    }
+  });
+
+  saveState();
+  renderHome();
+})();
+</script>
+</body>
+</html>
